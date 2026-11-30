@@ -73,9 +73,11 @@ public:
         //   steady state, and how much it "coasts" after release.
         //   Higher = smoother/heavier; lower = more responsive.
         //   Start from 0.15-0.35 s and tune by feel.
-        this->declare_parameter<double>("damping_x", 40.0);
-        this->declare_parameter<double>("damping_y", 40.0);
-        this->declare_parameter<double>("damping_z", 40.0);
+        // Defaults (B = 25 N s/m, tau = 0.25 s) are the effective values identified
+        // from the recorded hand-guiding bags (Aug 2026); override via launch/params.
+        this->declare_parameter<double>("damping_x", 25.0);
+        this->declare_parameter<double>("damping_y", 25.0);
+        this->declare_parameter<double>("damping_z", 25.0);
         this->declare_parameter<double>("time_constant_x", 0.25); // s
         this->declare_parameter<double>("time_constant_y", 0.25); // s
         this->declare_parameter<double>("time_constant_z", 0.25); // s
@@ -128,6 +130,14 @@ public:
             std::chrono::duration<double>(1.0 / control_rate),
             std::bind(&HeleneForceServoTeleop::control_timer_callback, this));
 
+        RCLCPP_INFO(this->get_logger(),
+            "Admittance params: B=(%.1f,%.1f,%.1f) N s/m, tau=(%.2f,%.2f,%.2f) s, deadzone=%.3f N, "
+            "v_max=%.3f m/s, rate=%.0f Hz",
+            this->get_parameter("damping_x").as_double(), this->get_parameter("damping_y").as_double(),
+            this->get_parameter("damping_z").as_double(), this->get_parameter("time_constant_x").as_double(),
+            this->get_parameter("time_constant_y").as_double(), this->get_parameter("time_constant_z").as_double(),
+            this->get_parameter("deadzone").as_double(), this->get_parameter("max_linear_vel").as_double(),
+            control_rate);
         RCLCPP_INFO(this->get_logger(),
             "Force Teleop Node (mass-damper admittance) started. "
             "Tare calibration in progress: DO NOT TOUCH the sensor for ~2 seconds...");
