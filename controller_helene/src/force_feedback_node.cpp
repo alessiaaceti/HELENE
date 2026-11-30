@@ -45,8 +45,9 @@ public:
             std::bind(&ForceFeedbackNode::joint_state_callback, this, std::placeholders::_1));
 
         // Command publisher for joint velocities (Gazebo or Hardware controllers)
+        // Goes to the safety gate, never to the velocity controller directly
         velocity_pub_ = this->create_publisher<std_msgs::msg::Float64MultiArray>(
-            "/helene_velocity_controller/commands", 10);
+            this->declare_parameter<std::string>("output_topic", "/helene/cmd_joint_raw"), 10);
         
         // Debug publisher for the filtered Z-force
         filtered_force_pub_ = this->create_publisher<std_msgs::msg::Float64>(

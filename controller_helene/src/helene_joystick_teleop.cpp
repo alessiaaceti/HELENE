@@ -19,8 +19,9 @@ public:
         force_sub_ = this->create_subscription<geometry_msgs::msg::WrenchStamped>(
             "/helene/force_sensor", 10, std::bind(&HeleneForceTeleop::force_callback, this, std::placeholders::_1));
 
+        // Output goes to the safety gate, never to MoveIt Servo directly
         twist_pub_ = this->create_publisher<geometry_msgs::msg::TwistStamped>(
-            "/servo_node/delta_twist_cmds", 10);
+            this->declare_parameter<std::string>("output_topic", "/helene/cmd_twist_raw"), 10);
     }
 
 private:

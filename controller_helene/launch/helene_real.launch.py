@@ -3,7 +3,9 @@ import sys
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import RegisterEventHandler, TimerAction, ExecuteProcess
+from launch.actions import DeclareLaunchArgument, RegisterEventHandler, TimerAction, ExecuteProcess
+from launch.conditions import IfCondition
+from launch.substitutions import LaunchConfiguration
 from launch.substitutions import Command
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -37,6 +39,37 @@ def generate_launch_description():
     robot_description = ParameterValue(
         Command(['xacro ', xacro_file, ' use_mock_hardware:=', use_mock_hardware]),
         value_type=str
+    )
+
+    # 0. SAFETY GATE: the only node allowed to publish /servo_node/delta_twist_cmds and
+    # /helene_velocity_controller/commands. Producers (teleop, spacemouse, joystick, insertion,
+    # MoveIt Servo output) write to /helene/cmd_twist_raw and /helene/cmd_joint_raw. It starts
+    # LOCKED, publishes zeros, and is armed with `ros2 service call /safety_gate/rearm
+    # std_srvs/srv/Trigger` once /helene/force_monitor/ok has been OK for 2 s.
+    # The force sensor monitor (F4) is NOT implemented yet: until it publishes the heartbeat the
+    # gate stays locked and the robot cannot be moved through the velocity path (fail-safe).
+    safety_gate_node = Node(
+        package='controller_helene',
+        executable='safety_gate_node',
+        name='safety_gate',
+        output='screen',
+        parameters=[{
+            'use_sim_time': False,
+            # who may publish the final topics; the third one is written by the hardware interface
+            # (inside ros2_control_node) and must have no other publisher (the Python bridge is gone)
+            'guard_topics': ['/servo_node/delta_twist_cmds', '/helene_velocity_controller/commands',
+                             '/helene_trajectory_controller/joint_commands'],
+            'guard_allowed': ['safety_gate', 'safety_gate', 'helene_hw_internal_node'],
+        }]
+    )
+    # UNSAFE test aid: heartbeat that checks nothing. Off by default. Never use it to work with
+    # the real arm: it arms the gate without any check of the force sensor.
+    mock_monitor_node = Node(
+        package='controller_helene',
+        executable='mock_safety_monitor',
+        name='mock_safety_monitor',
+        output='screen',
+        condition=IfCondition(LaunchConfiguration('mock_monitor'))
     )
 
     # 1. Controller Manager Hardware
@@ -266,6 +299,7 @@ from controller_manager_msgs.srv import SwitchController, ListControllers
 class ForceControllerSwitcher(Node):
     def __init__(self):
         super().__init__('force_controller_switcher')
+        # listens to the OUTPUT of the safety gate: controllers are switched only for motion it lets through
         self.sub = self.create_subscription(TwistStamped, '/servo_node/delta_twist_cmds', self.cb, 10)
 
         self.cli_list = self.create_client(ListControllers, '/controller_manager/list_controllers')
@@ -336,35 +370,9 @@ if __name__ == '__main__':
         output='screen'
     )
 
-    # 12. Command Bridge Node for ESP32 Hardware Interface
-    esp32_bridge_script = """
-import rclpy
-from rclpy.node import Node
-from std_msgs.msg import Float64MultiArray
-from sensor_msgs.msg import JointState
-
-def main():
-    rclpy.init()
-    node = Node('esp32_command_bridge')
-    pub = node.create_publisher(JointState, '/helene_trajectory_controller/joint_commands', 10)
-    
-    def cb(msg):
-        js = JointState()
-        js.header.stamp = node.get_clock().now().to_msg()
-        js.name = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6']
-        js.velocity = list(msg.data)
-        pub.publish(js)
-        
-    sub = node.create_subscription(Float64MultiArray, '/helene_velocity_controller/commands', cb, 10)
-    rclpy.spin(node)
-
-if __name__ == '__main__':
-    main()
-"""
-    esp32_bridge_node = ExecuteProcess(
-        cmd=[sys.executable, '-c', esp32_bridge_script],
-        output='screen'
-    )
+    # (removed) The Python "esp32_command_bridge" republished /helene_velocity_controller/commands
+    # on helene_trajectory_controller/joint_commands, skipping ros2_control and the safety gate.
+    # The hardware interface already publishes that topic; it must stay the only publisher.
 
     # 13. Service Trigger to Start MoveIt Servo
     start_servo_service = ExecuteProcess(
@@ -373,9 +381,11 @@ if __name__ == '__main__':
     )
 
     return LaunchDescription([
+        DeclareLaunchArgument('mock_monitor', default_value='false'),
+        safety_gate_node,
+        mock_monitor_node,
         microros_agent_node,
         force_controller_switcher_node,
-        esp32_bridge_node,
         
         TimerAction(
             period=2.0,

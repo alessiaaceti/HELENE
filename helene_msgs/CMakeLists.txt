@@ -11,9 +11,12 @@ find_package(ament_cmake REQUIRED)
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
+find_package(builtin_interfaces REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/JointPosition.msg"
+  "msg/SafetyStatus.msg"
+  DEPENDENCIES builtin_interfaces
 )
 
 if(BUILD_TESTING)

@@ -1,0 +1,13 @@
+17:22:48 10 trials to run
+17:22:48 simulation started, stiffness 20000
+17:23:37 A_rep00                    SUCCESS  inserted 4.0 mm
+17:24:09 A_rep01 HARNESS ERROR RuntimeError: start service did not answer
+17:24:09 A_rep01                    INVALID  harness: RuntimeError: start service did not answer
+17:25:32 A_rep02                    SUCCESS  inserted 4.0 mm
+17:28:20 A_rep03                    FAILURE  timeout: controller still running (state APPROACH)
+17:28:59 A_rep04                    SUCCESS  inserted 4.0 mm
+17:30:28 A_rep05                    SUCCESS  inserted 4.0 mm
+17:31:09 A_rep06                    SUCCESS  inserted 4.0 mm
+17:31:55 A_rep07                    SUCCESS  inserted 4.0 mm
+17:33:43 A_rep08                    FAILURE  insertion stuck at depth 3.8 mm
+17:34:30 A_rep09                    SUCCESS  inserted 4.0 mm

@@ -9,6 +9,8 @@
 #include <memory>
 #include <map>
 #include <string>
+#include <stdexcept>
+#include <thread>
 #include <vector>
 
 #include "rclcpp/rclcpp.hpp"
@@ -79,6 +81,20 @@ public:
     p.abort_force = dbl("abort_force", d.abort_force);
     p.max_lateral_force = dbl("max_lateral_force", d.max_lateral_force);
     p.rim_depth = dbl("rim_depth", d.rim_depth);
+    p.approach_max_travel = dbl("approach_max_travel", d.approach_max_travel);
+    p.approach_timeout = dbl("approach_timeout", d.approach_timeout);
+    const double zf = dbl("z_floor", nan);
+    if (!std::isnan(zf)) p.z_floor = zf;
+    p.floor_margin = dbl("floor_margin", d.floor_margin);
+    p.search_timeout = dbl("search_timeout", d.search_timeout);
+    p.search_max_descent = dbl("search_max_descent", d.search_max_descent);
+    p.max_position_age = dbl("max_position_age", d.max_position_age);
+    p.max_joint_age = dbl("max_joint_age", d.max_joint_age);
+    const std::string bad = p.validate();
+    if (!bad.empty()) {
+      RCLCPP_FATAL(get_logger(), "invalid insertion parameters: %s", bad.c_str());
+      throw std::invalid_argument(bad);
+    }
     params_ = p;
 
     // Sign of each sensor axis so that, in the sensor frame, +z is the reaction of the surface
@@ -97,7 +113,9 @@ public:
     // least squares on the KDL Jacobian) and publish them to the velocity controller. MoveIt
     // Servo has a dead band of about 1 mm/s that swallows the sub-mm/s speeds of a force loop.
     direct_ = declare_parameter<bool>("direct_joint_control", false);
-    joint_cmd_topic_ = declare_parameter<std::string>("joint_command_topic", "/helene_velocity_controller/commands");
+    // Both outputs go to the safety gate: it is the only publisher of the controller/servo topics.
+    joint_cmd_topic_ = declare_parameter<std::string>("joint_command_topic", "/helene/cmd_joint_raw");
+    twist_cmd_topic_ = declare_parameter<std::string>("twist_command_topic", "/helene/cmd_twist_raw");
     dls_lambda_ = dbl("dls_lambda", 0.02);
     max_joint_vel_ = dbl("max_joint_velocity", 0.5);
     if (direct_) setupKinematics();
@@ -116,12 +134,14 @@ public:
           have_force_ = true;
         }
       });
-    twist_pub_ = create_publisher<geometry_msgs::msg::TwistStamped>("/servo_node/delta_twist_cmds", 10);
+    twist_pub_ = create_publisher<geometry_msgs::msg::TwistStamped>(twist_cmd_topic_, 10);
     if (direct_) {
       joint_pub_ = create_publisher<std_msgs::msg::Float64MultiArray>(joint_cmd_topic_, 10);
       js_sub_ = create_subscription<sensor_msgs::msg::JointState>(
         "/joint_states", 10, [this](sensor_msgs::msg::JointState::SharedPtr m) {
           for (size_t i = 0; i < m->name.size() && i < m->position.size(); ++i) q_[m->name[i]] = m->position[i];
+          last_js_time_ = now();   // receive time: the header stamp of the ESP32 is not epoch time
+          have_js_ = true;
         });
     }
     state_pub_ = create_publisher<std_msgs::msg::String>("/helene/insertion_state", 10);
@@ -132,16 +152,26 @@ public:
     start_srv_ = create_service<std_srvs::srv::Trigger>(
       "~/start", [this](const std::shared_ptr<std_srvs::srv::Trigger::Request>,
                         std::shared_ptr<std_srvs::srv::Trigger::Response> res) {
-        restart();
+        try {
+          restart();
+        } catch (const std::exception & e) {
+          res->success = false;
+          res->message = std::string("not restarted: ") + e.what();
+          return;
+        }
         res->success = true;
         res->message = "insertion restarted (tare first: keep the arm still)";
       });
     stop_srv_ = create_service<std_srvs::srv::Trigger>(
       "~/stop", [this](const std::shared_ptr<std_srvs::srv::Trigger::Request>,
                        std::shared_ptr<std_srvs::srv::Trigger::Response> res) {
+        // Zero FIRST, then stop: after this node goes quiet nothing else would tell the controller
+        // to stop (it keeps the last velocity it received).
+        for (int i = 0; i < 5; ++i) publishZero();
+        stop_zero_ticks_ = 30;   // and a few more cycles from tick()
         running_ = false;
         res->success = true;
-        res->message = "stopped";
+        res->message = "stopped (zero velocity sent)";
       });
 
     tf_buffer_ = std::make_unique<tf2_ros::Buffer>(get_clock());
@@ -155,10 +185,21 @@ public:
       "Start/stop with ~/start and ~/stop.", auto_start_ ? "true" : "false");
   }
 
+  // Best effort on shutdown: leave a zero command behind
+  void publishZeroOnShutdown()
+  {
+    try {
+      for (int i = 0; i < 3; ++i) publishZero();
+      std::this_thread::sleep_for(std::chrono::milliseconds(30));
+    } catch (...) {
+    }
+  }
+
 private:
   void restart()
   {
-    ctrl_ = std::make_unique<ScrewInsertion>(params_);
+    auto fresh = std::make_unique<ScrewInsertion>(params_);   // throws on inconsistent parameters
+    ctrl_ = std::move(fresh);
     last_state_ = State::TARE;
     running_ = true;
   }
@@ -228,7 +269,13 @@ private:
 
   void tick()
   {
-    if (!running_) return;
+    if (!running_) {
+      if (stop_zero_ticks_ > 0) {
+        --stop_zero_ticks_;
+        publishZero();
+      }
+      return;
+    }
     if (ctrl_->status().state == State::DONE || ctrl_->status().state == State::FAILED) {
       publishZero();
       publishStatus();
@@ -249,6 +296,15 @@ private:
     fs.vector.y = sign_[1] * last_wrench_.wrench.force.y;
     fs.vector.z = sign_[2] * last_wrench_.wrench.force.z;
     Vec3 pos{0, 0, 0};
+    Freshness fresh;
+    if (direct_) {
+      if (!have_js_) {   // nothing received yet: wait with zero commands, step() cannot judge it
+        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000, "waiting for /joint_states");
+        publishZero();
+        return;
+      }
+      fresh.joint_age = (now() - last_js_time_).seconds();
+    }
     try {
       fb = tf_buffer_->transform(fs, command_frame_, tf2::durationFromSec(0.05));
       auto tf = tf_buffer_->lookupTransform(command_frame_, tool_frame_, tf2::TimePointZero);
@@ -257,13 +313,16 @@ private:
       tip_in.point.z = tool_tip_z_;
       tf2::doTransform(tip_in, tip, tf);
       pos = {tip.point.x, tip.point.y, tip.point.z};
+      // latest common time of the chain base -> tool: the zero stamp (static chain) means unknown
+      const rclcpp::Time tf_time(tf.header.stamp, RCL_ROS_TIME);
+      if (tf_time.nanoseconds() != 0) fresh.position_age = (now() - tf_time).seconds();
     } catch (const tf2::TransformException & e) {
       RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000, "tf not available: %s", e.what());
       publishZero();
       return;
     }
     const Vec3 f{fb.vector.x, fb.vector.y, fb.vector.z};
-    Vec3 v = ctrl_->step(f, pos, 1.0 / rate_);
+    Vec3 v = ctrl_->step(f, pos, 1.0 / rate_, fresh);
     const double sp = norm3(v);
     if (sp > max_speed_) for (auto & c : v) c *= max_speed_ / sp;
 
@@ -305,12 +364,15 @@ private:
   double sensor_delay_{0.0};
   std::deque<std::pair<rclcpp::Time, geometry_msgs::msg::WrenchStamped>> queue_;
   bool direct_{false};
-  std::string joint_cmd_topic_;
+  std::string joint_cmd_topic_, twist_cmd_topic_;
+  int stop_zero_ticks_{0};   // zeros still to publish after ~/stop
   double dls_lambda_{0.02}, max_joint_vel_{0.5};
   KDL::Chain chain_;
   std::vector<std::string> joint_names_;
   std::unique_ptr<KDL::ChainJntToJacSolver> jac_solver_;
   std::map<std::string, double> q_;
+  rclcpp::Time last_js_time_{0, 0, RCL_ROS_TIME};
+  bool have_js_{false};
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr joint_pub_;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr js_sub_;
   InsertionParams params_;
@@ -336,7 +398,10 @@ private:
 int main(int argc, char ** argv)
 {
   rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<ScrewInsertionNode>());
+  auto node = std::make_shared<ScrewInsertionNode>();
+  rclcpp::contexts::get_global_default_context()->add_pre_shutdown_callback(
+    [node]() { node->publishZeroOnShutdown(); });
+  rclcpp::spin(node);
   rclcpp::shutdown();
   return 0;
 }

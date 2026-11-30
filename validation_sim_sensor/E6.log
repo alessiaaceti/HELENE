@@ -1,0 +1,4 @@
+17:09:27 2 trials to run
+17:09:27 simulation started, stiffness 20000
+17:11:38 E6_nan_r0                  FAILURE  non finite force/position/dt
+17:12:34 E6_nan_r1                  FAILURE  non finite force/position/dt

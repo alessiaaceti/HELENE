@@ -4,7 +4,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription, RegisterEventHandler, TimerAction
 from launch.conditions import IfCondition, UnlessCondition
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command
 from launch_ros.actions import Node
@@ -79,7 +79,20 @@ def generate_launch_description():
             '/force_torque_sensor@geometry_msgs/msg/WrenchStamped[ignition.msgs.Wrench',
             '/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock'
         ],
+        remappings=[('/force_torque_sensor', PythonExpression(
+            ["'/sim/ft_ideal' if '", LaunchConfiguration('sim_sensor'), "' == 'true' else '/force_torque_sensor'"]))],
         output='screen'
+    )
+
+    # Realistic sensor model (noise/offset/drift/rate/delay + virtual hand): publishes /force_torque_sensor
+    sim_force_sensor = Node(
+        package='controller_helene',
+        executable='sim_force_sensor.py',
+        output='screen',
+        parameters=[sim_time_param, {'delay': ParameterValue(LaunchConfiguration('sensor_chain_delay'), value_type=float),
+                                     'seed': ParameterValue(LaunchConfiguration('sensor_seed'), value_type=int),
+                                     'noise_std': ParameterValue(LaunchConfiguration('sensor_noise'), value_type=float)}],
+        condition=IfCondition(LaunchConfiguration('sim_sensor'))
     )
 
     # 4. Robot State Publisher
@@ -262,6 +275,31 @@ def generate_launch_description():
         output='screen'
     )
 
+    # 12. SAFETY GATE: the only publisher of /servo_node/delta_twist_cmds and
+    # /helene_velocity_controller/commands (teleop, insertion, sim_go_to_start and the Servo output
+    # all write to /helene/cmd_twist_raw and /helene/cmd_joint_raw). Starts LOCKED and publishes zeros.
+    safety_gate = Node(
+        package='controller_helene',
+        executable='safety_gate_node',
+        name='safety_gate',
+        output='screen',
+        parameters=[sim_time_param]
+    )
+    # The real monitor (F4) does not exist yet: in simulation a heartbeat that checks nothing arms the gate.
+    mock_monitor = Node(
+        package='controller_helene',
+        executable='mock_safety_monitor',
+        name='mock_safety_monitor',
+        output='screen',
+        condition=IfCondition(LaunchConfiguration('mock_monitor'))
+    )
+    # Arm the gate once the mock heartbeat has been OK for the required 2 s (simulation only)
+    arm_gate = ExecuteProcess(
+        cmd=['ros2', 'service', 'call', '/safety_gate/rearm', 'std_srvs/srv/Trigger', '{}'],
+        output='screen',
+        condition=IfCondition(LaunchConfiguration('mock_monitor'))
+    )
+
     # 11. Force-guided screw insertion (approach, spiral search, insert), off by default
     screw_insertion = Node(
         package='controller_helene',
@@ -293,12 +331,23 @@ def generate_launch_description():
         # extra delay [s] on the force signal, to test the loop with the latency of the real chain
         DeclareLaunchArgument('sensor_delay', default_value='0.0'),
         DeclareLaunchArgument('servo_mode', default_value='false'),
+        # realistic sensor model between Gazebo and the controllers (see ASSUNZIONI_SIM.md)
+        DeclareLaunchArgument('sim_sensor', default_value='false'),
+        DeclareLaunchArgument('sensor_chain_delay', default_value='0.0'),
+        DeclareLaunchArgument('sensor_seed', default_value='1'),
+        # 1 sigma noise [N]; measured at rest 0.017 .. 0.100
+        DeclareLaunchArgument('sensor_noise', default_value='0.05'),
+        # simulation only: heartbeat without any check, arms the safety gate (F4 monitor not implemented)
+        DeclareLaunchArgument('mock_monitor', default_value='true'),
         DeclareLaunchArgument('teleop', default_value='true'),
         DeclareLaunchArgument('insertion', default_value='false'),
+        safety_gate,
+        mock_monitor,
         gazebo,
         robot_state_publisher,
         spawn_entity,
         bridge,
+        sim_force_sensor,
         move_group_node,
         rviz2_node,
         
@@ -317,6 +366,7 @@ def generate_launch_description():
             period=8.0, 
             actions=[servo_node, helene_force_servo_teleop]
         ),
+        TimerAction(period=6.0, actions=[arm_gate]),
         # Servo needs a moment to load the robot model before it accepts start_servo
         TimerAction(period=24.0, actions=[start_servo]),
         # The insertion node tares at start: it waits for ~/start, which

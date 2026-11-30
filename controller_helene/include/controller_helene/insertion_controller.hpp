@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdio>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -140,6 +141,52 @@ struct InsertionParams
   double abort_force{15.0};
   double max_lateral_force{4.0};
   double rim_depth{0.0003};
+  // Limits that do not depend on the force sensor (a blind sensor reads ~0 and never aborts).
+  // Time is the sum of the dt given to step(): it does not advance while the node skips step().
+  double approach_max_travel{0.10};        // m, tip travel from the start of APPROACH (must be > 0)
+  double approach_timeout{0.0};            // s in APPROACH; <= 0 -> 1.5 * approach_max_travel / approach_speed
+  std::optional<double> z_floor;           // lowest allowed tip height [m, base frame], any state
+  double floor_margin{0.002};              // m below the insertion depth, used when z_floor is not set
+  double search_timeout{90.0};             // s in SEARCH
+  double search_max_descent{0.003};        // m below the contact height in SEARCH without a hole
+  // Ages accepted by step(). They catch a dead publisher, not jitter: in Gazebo (headless, with MoveIt
+  // Servo and move_group running) the tf of the tip is 35 ms old at the median, 70 ms at p99 and
+  // exceeded 0.1 s once during an insertion; 0.25 s is 0.5 mm at the 2 mm/s maximum speed.
+  double max_position_age{0.25};           // s, age of the tip position (tf)
+  double max_joint_age{0.25};              // s, age of the joint states (direct mode)
+
+  // Empty string = consistent; otherwise the first problem found. The node refuses to start (or
+  // to restart) with an inconsistent set: there is no "limit disabled" value.
+  std::string validate() const
+  {
+    auto pos = [](double v) { return std::isfinite(v) && v > 0.0; };
+    if (!pos(approach_speed)) return "approach_speed must be > 0";
+    if (!pos(approach_max_travel)) return "approach_max_travel must be > 0 (APPROACH needs a travel limit)";
+    if (!std::isfinite(approach_timeout)) return "approach_timeout must be finite";
+    if (!pos(search_timeout)) return "search_timeout must be > 0";
+    if (!pos(search_max_descent)) return "search_max_descent must be > 0";
+    if (!pos(max_position_age)) return "max_position_age must be > 0";
+    if (!pos(max_joint_age)) return "max_joint_age must be > 0";
+    if (!std::isfinite(floor_margin) || floor_margin < 0.0) return "floor_margin must be >= 0";
+    if (z_floor && !std::isfinite(*z_floor)) return "z_floor must be finite";
+    if (z_floor && expected_surface_z && *z_floor > *expected_surface_z) {
+      return "z_floor is above expected_surface_z";
+    }
+    return "";
+  }
+
+  double effectiveApproachTimeout() const
+  {
+    return approach_timeout > 0.0 ? approach_timeout : 1.5 * approach_max_travel / approach_speed;
+  }
+};
+
+// Age [s] of the inputs of one step(). A negative value means "not measured" and is not checked:
+// the node always fills both.
+struct Freshness
+{
+  double position_age{-1.0};
+  double joint_age{-1.0};
 };
 
 struct InsertionStatus
@@ -157,7 +204,11 @@ class ScrewInsertion
 {
 public:
   explicit ScrewInsertion(const InsertionParams & p = InsertionParams())
-  : p_(p), tare_(p.tare_samples), filt_(p.filter_cutoff_hz) {}
+  : p_(p), tare_(p.tare_samples), filt_(p.filter_cutoff_hz)
+  {
+    const std::string err = p.validate();
+    if (!err.empty()) throw std::invalid_argument("InsertionParams: " + err);
+  }
 
   const InsertionStatus & status() const { return st_; }
   const InsertionParams & params() const { return p_; }
@@ -165,16 +216,34 @@ public:
   void fail(const std::string & msg) { set(State::FAILED, msg); }
 
   // f_world: raw force in base frame (bias not removed), pos_world: tool tip, dt: s.
-  Vec3 step(const Vec3 & f_world, const Vec3 & pos, double dt)
+  // fresh: age of the inputs; anything beyond the limit, a non finite input or a tip below the
+  // floor ends in FAILED. These checks do not use the force, only the tip position and time.
+  Vec3 step(const Vec3 & f_world, const Vec3 & pos, double dt, const Freshness & fresh = Freshness())
   {
     const Vec3 zero{0, 0, 0};
     if (st_.state == State::DONE || st_.state == State::FAILED) return zero;
+
+    if (!std::isfinite(f_world[0]) || !std::isfinite(f_world[1]) || !std::isfinite(f_world[2]) ||
+        !std::isfinite(pos[0]) || !std::isfinite(pos[1]) || !std::isfinite(pos[2]) ||
+        !std::isfinite(dt) || dt <= 0.0) {
+      set(State::FAILED, "non finite force/position/dt");
+      return zero;
+    }
+    if (std::isnan(fresh.position_age) || (fresh.position_age >= 0.0 && fresh.position_age > p_.max_position_age)) {
+      set(State::FAILED, "stale tip position: " + num(fresh.position_age, 3) + " s");
+      return zero;
+    }
+    if (std::isnan(fresh.joint_age) || (fresh.joint_age >= 0.0 && fresh.joint_age > p_.max_joint_age)) {
+      set(State::FAILED, "stale joint states: " + num(fresh.joint_age, 3) + " s");
+      return zero;
+    }
 
     if (!tare_.done()) {
       tare_.add(f_world);
       if (tare_.done()) set(State::APPROACH, "");
       return zero;
     }
+    t_state_ += dt;
 
     const Vec3 f = filt_(tare_.apply(f_world), dt);
     const double fz = f[2];
@@ -183,6 +252,17 @@ public:
 
     if (norm3(f) > p_.abort_force) {
       set(State::FAILED, "abort: |F|=" + num(norm3(f)) + " N > " + num(p_.abort_force) + " N");
+      return zero;
+    }
+
+    // Height floor, valid in every state: explicit z_floor, or the expected surface minus the
+    // insertion depth and a margin, or (after contact) the contact height minus the same.
+    std::optional<double> floor = p_.z_floor;
+    auto raise = [&](double z) { floor = floor ? std::max(*floor, z) : z; };
+    if (p_.expected_surface_z) raise(*p_.expected_surface_z - p_.insert_depth - p_.floor_margin);
+    if (have_contact_) raise(contact_[2] - p_.insert_depth - p_.floor_margin);
+    if (floor && pos[2] < *floor) {
+      set(State::FAILED, "tip below the floor: z=" + num(pos[2], 4) + " < " + num(*floor, 4));
       return zero;
     }
 
@@ -207,6 +287,7 @@ private:
     st_.state = s;
     st_.message = msg;
     count_ = 0;
+    t_state_ = 0.0;
   }
 
   void spiralPoint(double theta, double & x, double & y, double & r) const
@@ -229,6 +310,18 @@ private:
   Vec3 approach(double fz, const Vec3 & pos)
   {
     if (!approach_xy_) approach_xy_ = std::array<double, 2>{pos[0], pos[1]};
+    if (!approach_start_) approach_start_ = pos;
+    {
+      const Vec3 d{pos[0] - (*approach_start_)[0], pos[1] - (*approach_start_)[1], pos[2] - (*approach_start_)[2]};
+      if (norm3(d) > p_.approach_max_travel) {
+        set(State::FAILED, "approach: no contact after " + num(1e3 * norm3(d)) + " mm of travel");
+        return {0, 0, 0};
+      }
+      if (t_state_ > p_.effectiveApproachTimeout()) {
+        set(State::FAILED, "approach: no contact after " + num(t_state_) + " s");
+        return {0, 0, 0};
+      }
+    }
     const double vx = clampSym(p_.xy_gain * ((*approach_xy_)[0] - pos[0]), p_.spiral_speed);
     const double vy = clampSym(p_.xy_gain * ((*approach_xy_)[1] - pos[1]), p_.spiral_speed);
     count_ = fz > p_.contact_force ? count_ + 1 : 0;
@@ -257,6 +350,14 @@ private:
     const Vec3 zero{0, 0, 0};
     const double f_lat = std::hypot(f[0], f[1]);
     const double depth = contact_[2] - pos[2];
+    if (t_state_ > p_.search_timeout) {
+      set(State::FAILED, "search: no hole after " + num(t_state_) + " s");
+      return zero;
+    }
+    if (depth > p_.search_max_descent) {
+      set(State::FAILED, "search: " + num(1e3 * depth) + " mm below the contact without finding the hole");
+      return zero;
+    }
     if (f_lat > p_.max_lateral_force) {
       // Pushed sideways while pressing: the tip met the edge/chamfer of the hole (or the hole
       // wall after dropping in). Stop the spiral and press down while x/y yield to the lateral
@@ -343,6 +444,8 @@ private:
   bool have_contact_{false};
   std::optional<std::array<double, 2>> drop_xy_;
   std::optional<std::array<double, 2>> approach_xy_;
+  std::optional<Vec3> approach_start_;
+  double t_state_{0.0};
   double t_insert_{0.0};
   double stall_t_{0.0};
   double stall_depth_{-1.0};

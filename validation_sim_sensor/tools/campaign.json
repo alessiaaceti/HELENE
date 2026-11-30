@@ -1,0 +1,1413 @@
+[
+ {
+  "test_id": "A_rep00",
+  "category": "A",
+  "group": "pilot",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 0
+ },
+ {
+  "test_id": "A_rep01",
+  "category": "A",
+  "group": "pilot",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 1
+ },
+ {
+  "test_id": "A_rep02",
+  "category": "A",
+  "group": "A",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 2
+ },
+ {
+  "test_id": "A_rep03",
+  "category": "A",
+  "group": "A",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 3
+ },
+ {
+  "test_id": "A_rep04",
+  "category": "A",
+  "group": "A",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 4
+ },
+ {
+  "test_id": "A_rep05",
+  "category": "A",
+  "group": "A",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 5
+ },
+ {
+  "test_id": "A_rep06",
+  "category": "A",
+  "group": "A",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 6
+ },
+ {
+  "test_id": "A_rep07",
+  "category": "A",
+  "group": "A",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 7
+ },
+ {
+  "test_id": "A_rep08",
+  "category": "A",
+  "group": "A",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 8
+ },
+ {
+  "test_id": "A_rep09",
+  "category": "A",
+  "group": "A",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 9
+ },
+ {
+  "test_id": "B_x000.0_r0",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.0,
+  "rep": 0
+ },
+ {
+  "test_id": "B_x000.0_r1",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.0,
+  "rep": 1
+ },
+ {
+  "test_id": "B_x000.0_r2",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.0,
+  "rep": 2
+ },
+ {
+  "test_id": "B_x000.0_r3",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.0,
+  "rep": 3
+ },
+ {
+  "test_id": "B_x000.0_r4",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.0,
+  "rep": 4
+ },
+ {
+  "test_id": "B_x001.0_r0",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.001,
+  "offset_y": 0.0,
+  "rep": 0
+ },
+ {
+  "test_id": "B_x001.0_r1",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.001,
+  "offset_y": 0.0,
+  "rep": 1
+ },
+ {
+  "test_id": "B_x001.0_r2",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.001,
+  "offset_y": 0.0,
+  "rep": 2
+ },
+ {
+  "test_id": "B_x001.0_r3",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.001,
+  "offset_y": 0.0,
+  "rep": 3
+ },
+ {
+  "test_id": "B_x001.0_r4",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.001,
+  "offset_y": 0.0,
+  "rep": 4
+ },
+ {
+  "test_id": "B_x002.0_r0",
+  "category": "B",
+  "group": "pilot",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0,
+  "rep": 0
+ },
+ {
+  "test_id": "B_x002.0_r1",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0,
+  "rep": 1
+ },
+ {
+  "test_id": "B_x002.0_r2",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0,
+  "rep": 2
+ },
+ {
+  "test_id": "B_x002.0_r3",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0,
+  "rep": 3
+ },
+ {
+  "test_id": "B_x002.0_r4",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0,
+  "rep": 4
+ },
+ {
+  "test_id": "B_x003.0_r0",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.003,
+  "offset_y": 0.0,
+  "rep": 0
+ },
+ {
+  "test_id": "B_x003.0_r1",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.003,
+  "offset_y": 0.0,
+  "rep": 1
+ },
+ {
+  "test_id": "B_x003.0_r2",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.003,
+  "offset_y": 0.0,
+  "rep": 2
+ },
+ {
+  "test_id": "B_x003.0_r3",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.003,
+  "offset_y": 0.0,
+  "rep": 3
+ },
+ {
+  "test_id": "B_x003.0_r4",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.003,
+  "offset_y": 0.0,
+  "rep": 4
+ },
+ {
+  "test_id": "B_x005.0_r0",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.005,
+  "offset_y": 0.0,
+  "rep": 0
+ },
+ {
+  "test_id": "B_x005.0_r1",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.005,
+  "offset_y": 0.0,
+  "rep": 1
+ },
+ {
+  "test_id": "B_x005.0_r2",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.005,
+  "offset_y": 0.0,
+  "rep": 2
+ },
+ {
+  "test_id": "B_x005.0_r3",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.005,
+  "offset_y": 0.0,
+  "rep": 3
+ },
+ {
+  "test_id": "B_x005.0_r4",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.005,
+  "offset_y": 0.0,
+  "rep": 4
+ },
+ {
+  "test_id": "B_x008.0_r0",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.008,
+  "offset_y": 0.0,
+  "rep": 0
+ },
+ {
+  "test_id": "B_x008.0_r1",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.008,
+  "offset_y": 0.0,
+  "rep": 1
+ },
+ {
+  "test_id": "B_x008.0_r2",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.008,
+  "offset_y": 0.0,
+  "rep": 2
+ },
+ {
+  "test_id": "B_x008.0_r3",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.008,
+  "offset_y": 0.0,
+  "rep": 3
+ },
+ {
+  "test_id": "B_x008.0_r4",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.008,
+  "offset_y": 0.0,
+  "rep": 4
+ },
+ {
+  "test_id": "B_x011.5_r0",
+  "category": "B",
+  "group": "pilot",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0115,
+  "offset_y": 0.0,
+  "rep": 0
+ },
+ {
+  "test_id": "B_x011.5_r1",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0115,
+  "offset_y": 0.0,
+  "rep": 1
+ },
+ {
+  "test_id": "B_x011.5_r2",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0115,
+  "offset_y": 0.0,
+  "rep": 2
+ },
+ {
+  "test_id": "B_x011.5_r3",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0115,
+  "offset_y": 0.0,
+  "rep": 3
+ },
+ {
+  "test_id": "B_x011.5_r4",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0115,
+  "offset_y": 0.0,
+  "rep": 4
+ },
+ {
+  "test_id": "B_y000.0_r0",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.0,
+  "rep": 0
+ },
+ {
+  "test_id": "B_y000.0_r1",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.0,
+  "rep": 1
+ },
+ {
+  "test_id": "B_y000.0_r2",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.0,
+  "rep": 2
+ },
+ {
+  "test_id": "B_y000.0_r3",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.0,
+  "rep": 3
+ },
+ {
+  "test_id": "B_y000.0_r4",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.0,
+  "rep": 4
+ },
+ {
+  "test_id": "B_y001.0_r0",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.001,
+  "rep": 0
+ },
+ {
+  "test_id": "B_y001.0_r1",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.001,
+  "rep": 1
+ },
+ {
+  "test_id": "B_y001.0_r2",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.001,
+  "rep": 2
+ },
+ {
+  "test_id": "B_y001.0_r3",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.001,
+  "rep": 3
+ },
+ {
+  "test_id": "B_y001.0_r4",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.001,
+  "rep": 4
+ },
+ {
+  "test_id": "B_y002.0_r0",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.002,
+  "rep": 0
+ },
+ {
+  "test_id": "B_y002.0_r1",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.002,
+  "rep": 1
+ },
+ {
+  "test_id": "B_y002.0_r2",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.002,
+  "rep": 2
+ },
+ {
+  "test_id": "B_y002.0_r3",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.002,
+  "rep": 3
+ },
+ {
+  "test_id": "B_y002.0_r4",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.002,
+  "rep": 4
+ },
+ {
+  "test_id": "B_y003.0_r0",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.003,
+  "rep": 0
+ },
+ {
+  "test_id": "B_y003.0_r1",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.003,
+  "rep": 1
+ },
+ {
+  "test_id": "B_y003.0_r2",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.003,
+  "rep": 2
+ },
+ {
+  "test_id": "B_y003.0_r3",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.003,
+  "rep": 3
+ },
+ {
+  "test_id": "B_y003.0_r4",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.003,
+  "rep": 4
+ },
+ {
+  "test_id": "B_y005.0_r0",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.005,
+  "rep": 0
+ },
+ {
+  "test_id": "B_y005.0_r1",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.005,
+  "rep": 1
+ },
+ {
+  "test_id": "B_y005.0_r2",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.005,
+  "rep": 2
+ },
+ {
+  "test_id": "B_y005.0_r3",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.005,
+  "rep": 3
+ },
+ {
+  "test_id": "B_y005.0_r4",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.005,
+  "rep": 4
+ },
+ {
+  "test_id": "B_y008.0_r0",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.008,
+  "rep": 0
+ },
+ {
+  "test_id": "B_y008.0_r1",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.008,
+  "rep": 1
+ },
+ {
+  "test_id": "B_y008.0_r2",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.008,
+  "rep": 2
+ },
+ {
+  "test_id": "B_y008.0_r3",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.008,
+  "rep": 3
+ },
+ {
+  "test_id": "B_y008.0_r4",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.008,
+  "rep": 4
+ },
+ {
+  "test_id": "B_y011.5_r0",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.0115,
+  "rep": 0
+ },
+ {
+  "test_id": "B_y011.5_r1",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.0115,
+  "rep": 1
+ },
+ {
+  "test_id": "B_y011.5_r2",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.0115,
+  "rep": 2
+ },
+ {
+  "test_id": "B_y011.5_r3",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.0115,
+  "rep": 3
+ },
+ {
+  "test_id": "B_y011.5_r4",
+  "category": "B",
+  "group": "B",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0,
+  "offset_y": 0.0115,
+  "rep": 4
+ },
+ {
+  "test_id": "B2_x005.0_r0",
+  "category": "B2",
+  "group": "B2",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.005,
+  "surface_z": null,
+  "rep": 0,
+  "timeout": 120
+ },
+ {
+  "test_id": "B2_x005.0_r1",
+  "category": "B2",
+  "group": "B2",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.005,
+  "surface_z": null,
+  "rep": 1,
+  "timeout": 120
+ },
+ {
+  "test_id": "B2_x005.0_r2",
+  "category": "B2",
+  "group": "B2",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.005,
+  "surface_z": null,
+  "rep": 2,
+  "timeout": 120
+ },
+ {
+  "test_id": "B2_x008.0_r0",
+  "category": "B2",
+  "group": "B2",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.008,
+  "surface_z": null,
+  "rep": 0,
+  "timeout": 120
+ },
+ {
+  "test_id": "B2_x008.0_r1",
+  "category": "B2",
+  "group": "B2",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.008,
+  "surface_z": null,
+  "rep": 1,
+  "timeout": 120
+ },
+ {
+  "test_id": "B2_x008.0_r2",
+  "category": "B2",
+  "group": "B2",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.008,
+  "surface_z": null,
+  "rep": 2,
+  "timeout": 120
+ },
+ {
+  "test_id": "B2_x011.5_r0",
+  "category": "B2",
+  "group": "B2",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0115,
+  "surface_z": null,
+  "rep": 0,
+  "timeout": 120
+ },
+ {
+  "test_id": "B2_x011.5_r1",
+  "category": "B2",
+  "group": "B2",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0115,
+  "surface_z": null,
+  "rep": 1,
+  "timeout": 120
+ },
+ {
+  "test_id": "B2_x011.5_r2",
+  "category": "B2",
+  "group": "B2",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.0115,
+  "surface_z": null,
+  "rep": 2,
+  "timeout": 120
+ },
+ {
+  "test_id": "C_d000_r0",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.0,
+  "rep": 0
+ },
+ {
+  "test_id": "C_d000_r1",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.0,
+  "rep": 1
+ },
+ {
+  "test_id": "C_d000_r2",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.0,
+  "rep": 2
+ },
+ {
+  "test_id": "C_d020_r0",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.02,
+  "rep": 0
+ },
+ {
+  "test_id": "C_d020_r1",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.02,
+  "rep": 1
+ },
+ {
+  "test_id": "C_d020_r2",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.02,
+  "rep": 2
+ },
+ {
+  "test_id": "C_d050_r0",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.05,
+  "rep": 0
+ },
+ {
+  "test_id": "C_d050_r1",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.05,
+  "rep": 1
+ },
+ {
+  "test_id": "C_d050_r2",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.05,
+  "rep": 2
+ },
+ {
+  "test_id": "C_d100_r0",
+  "category": "C",
+  "group": "pilot",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.1,
+  "rep": 0
+ },
+ {
+  "test_id": "C_d100_r1",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.1,
+  "rep": 1
+ },
+ {
+  "test_id": "C_d100_r2",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.1,
+  "rep": 2
+ },
+ {
+  "test_id": "C_d150_r0",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.15,
+  "rep": 0
+ },
+ {
+  "test_id": "C_d150_r1",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.15,
+  "rep": 1
+ },
+ {
+  "test_id": "C_d150_r2",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.15,
+  "rep": 2
+ },
+ {
+  "test_id": "C_d200_r0",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.2,
+  "rep": 0
+ },
+ {
+  "test_id": "C_d200_r1",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.2,
+  "rep": 1
+ },
+ {
+  "test_id": "C_d200_r2",
+  "category": "C",
+  "group": "C",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "sensor_delay": 0.2,
+  "rep": 2
+ },
+ {
+  "test_id": "D_k005000_r0",
+  "category": "D",
+  "group": "D",
+  "sensor_stiffness": 5000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 0
+ },
+ {
+  "test_id": "D_k005000_r1",
+  "category": "D",
+  "group": "D",
+  "sensor_stiffness": 5000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 1
+ },
+ {
+  "test_id": "D_k005000_r2",
+  "category": "D",
+  "group": "D",
+  "sensor_stiffness": 5000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 2
+ },
+ {
+  "test_id": "D_k020000_r0",
+  "category": "D",
+  "group": "D",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 0
+ },
+ {
+  "test_id": "D_k020000_r1",
+  "category": "D",
+  "group": "D",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 1
+ },
+ {
+  "test_id": "D_k020000_r2",
+  "category": "D",
+  "group": "D",
+  "sensor_stiffness": 20000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 2
+ },
+ {
+  "test_id": "D_k080000_r0",
+  "category": "D",
+  "group": "D",
+  "sensor_stiffness": 80000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 0
+ },
+ {
+  "test_id": "D_k080000_r1",
+  "category": "D",
+  "group": "D",
+  "sensor_stiffness": 80000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 1
+ },
+ {
+  "test_id": "D_k080000_r2",
+  "category": "D",
+  "group": "D",
+  "sensor_stiffness": 80000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 2
+ },
+ {
+  "test_id": "D_k200000_r0",
+  "category": "D",
+  "group": "D",
+  "sensor_stiffness": 200000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 0
+ },
+ {
+  "test_id": "D_k200000_r1",
+  "category": "D",
+  "group": "D",
+  "sensor_stiffness": 200000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 1
+ },
+ {
+  "test_id": "D_k200000_r2",
+  "category": "D",
+  "group": "D",
+  "sensor_stiffness": 200000,
+  "expected": "SUCCESS",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 2
+ },
+ {
+  "test_id": "E1_drop_r0",
+  "category": "E",
+  "group": "pilot",
+  "sensor_stiffness": 20000,
+  "expected": "ABORTED",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 0,
+  "fault": {
+   "kind": "drop",
+   "trigger": "APPROACH",
+   "after": 2.0,
+   "duration": 1000000000.0
+  }
+ },
+ {
+  "test_id": "E2_spike_r0",
+  "category": "E",
+  "group": "pilot",
+  "sensor_stiffness": 20000,
+  "expected": "ABORTED",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 0,
+  "fault": {
+   "kind": "spike_z",
+   "trigger": "SEARCH|INSERT",
+   "after": 1.0,
+   "duration": 0.3,
+   "value": 25.0
+  }
+ },
+ {
+  "test_id": "E3_abortlow_r0",
+  "category": "E",
+  "group": "pilot",
+  "sensor_stiffness": 20000,
+  "expected": "ABORTED",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 0,
+  "node_params": {
+   "abort_force": 1.0
+  }
+ },
+ {
+  "test_id": "E4_nohole_r0",
+  "category": "E",
+  "group": "E",
+  "sensor_stiffness": 20000,
+  "expected": "FAILURE",
+  "offset_x": 0.0115,
+  "surface_z": null,
+  "rep": 0,
+  "node_params": {
+   "spiral_max_radius": 0.0015
+  },
+  "timeout": 90
+ },
+ {
+  "test_id": "E5_stuck_r0",
+  "category": "E",
+  "group": "E",
+  "sensor_stiffness": 20000,
+  "expected": "FAILURE",
+  "offset_x": 0.0115,
+  "surface_z": null,
+  "rep": 0,
+  "node_params": {
+   "insert_timeout": 6.0
+  },
+  "timeout": 120,
+  "fault": {
+   "kind": "spike_x",
+   "trigger": "SEARCH",
+   "after": 3.0,
+   "duration": 0.5,
+   "value": 6.0
+  }
+ },
+ {
+  "test_id": "E6_nan_r0",
+  "category": "E",
+  "group": "E",
+  "sensor_stiffness": 20000,
+  "expected": "ABORTED",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 0,
+  "fault": {
+   "kind": "nan",
+   "trigger": "SEARCH|INSERT",
+   "after": 0.5,
+   "duration": 0.5
+  }
+ },
+ {
+  "test_id": "E1_drop_r1",
+  "category": "E",
+  "group": "E",
+  "sensor_stiffness": 20000,
+  "expected": "ABORTED",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 1,
+  "fault": {
+   "kind": "drop",
+   "trigger": "APPROACH",
+   "after": 2.0,
+   "duration": 1000000000.0
+  }
+ },
+ {
+  "test_id": "E2_spike_r1",
+  "category": "E",
+  "group": "E",
+  "sensor_stiffness": 20000,
+  "expected": "ABORTED",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 1,
+  "fault": {
+   "kind": "spike_z",
+   "trigger": "SEARCH|INSERT",
+   "after": 1.0,
+   "duration": 0.3,
+   "value": 25.0
+  }
+ },
+ {
+  "test_id": "E3_abortlow_r1",
+  "category": "E",
+  "group": "E",
+  "sensor_stiffness": 20000,
+  "expected": "ABORTED",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 1,
+  "node_params": {
+   "abort_force": 1.0
+  }
+ },
+ {
+  "test_id": "E4_nohole_r1",
+  "category": "E",
+  "group": "E",
+  "sensor_stiffness": 20000,
+  "expected": "FAILURE",
+  "offset_x": 0.0115,
+  "surface_z": null,
+  "rep": 1,
+  "node_params": {
+   "spiral_max_radius": 0.0015
+  },
+  "timeout": 90
+ },
+ {
+  "test_id": "E5_stuck_r1",
+  "category": "E",
+  "group": "E",
+  "sensor_stiffness": 20000,
+  "expected": "FAILURE",
+  "offset_x": 0.0115,
+  "surface_z": null,
+  "rep": 1,
+  "node_params": {
+   "insert_timeout": 6.0
+  },
+  "timeout": 120,
+  "fault": {
+   "kind": "spike_x",
+   "trigger": "SEARCH",
+   "after": 3.0,
+   "duration": 0.5,
+   "value": 6.0
+  }
+ },
+ {
+  "test_id": "E6_nan_r1",
+  "category": "E",
+  "group": "E",
+  "sensor_stiffness": 20000,
+  "expected": "ABORTED",
+  "offset_x": 0.002,
+  "offset_y": 0.0015,
+  "rep": 1,
+  "fault": {
+   "kind": "nan",
+   "trigger": "SEARCH|INSERT",
+   "after": 0.5,
+   "duration": 0.5
+  }
+ }
+]

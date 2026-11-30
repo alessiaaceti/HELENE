@@ -14,7 +14,7 @@ public:
         this->declare_parameter<std::string>("sensor_frame_id", "axis_6");
         this->declare_parameter<std::string>("raw_meas_topic", "raw_meas_vector");
         this->declare_parameter<std::string>("wrench_topic", "/force_torque_sensor");
-        this->declare_parameter<double>("scale_factor", 100.0);
+        this->declare_parameter<double>("scale_factor", 100.0);  // launch files must pass 1000.0 explicitly (test_no_bypass_sources.py)
 
         // --- PARAMETER READING ---
         sensor_frame_id_ = this->get_parameter("sensor_frame_id").as_string();

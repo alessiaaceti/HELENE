@@ -1,0 +1,139 @@
+17:34:37 131 trials to run
+[WARN] [1796056477.596627747] [rcl]: Found remap rule 'sim_sensor:=true'. This syntax is deprecated. Use '--ros-args --remap sim_sensor:=true' instead.
+17:34:37 simulation started, stiffness 5000
+17:36:53 D_k005000_r0               SUCCESS  inserted 4.0 mm
+17:39:39 D_k005000_r1               FAILURE  timeout: controller still running (state APPROACH)
+17:42:40 D_k005000_r2               FAILURE  timeout: controller still running (state APPROACH)
+17:42:48 simulation started, stiffness 20000
+17:45:40 A_rep00                    FAILURE  timeout: controller still running (state APPROACH)
+17:46:23 A_rep01                    SUCCESS  inserted 4.0 mm
+17:47:38 A_rep02                    FAILURE  insertion stuck at depth 1.3 mm
+17:50:27 A_rep03                    FAILURE  timeout: controller still running (state INSERT)
+17:53:17 A_rep04                    FAILURE  timeout: controller still running (state APPROACH)
+17:56:06 A_rep05                    FAILURE  timeout: controller still running (state APPROACH)
+17:58:05 A_rep06                    FAILURE  insertion stuck at depth 1.7 mm
+17:58:54 A_rep07                    FAILURE  insertion stuck at depth 1.3 mm
+17:59:50 A_rep08                    SUCCESS  inserted 4.0 mm
+18:02:02 A_rep09                    FAILURE  insertion stuck at depth 2.0 mm
+18:05:02 B_x000.0_r0                FAILURE  timeout: controller still running (state APPROACH)
+18:05:49 B_x000.0_r1                FAILURE  tip below the floor: z=0.0440 < 0.0440
+18:06:37 B_x000.0_r2                FAILURE  tip below the floor: z=0.0440 < 0.0440
+18:07:14 B_x000.0_r3                FAILURE  tip below the floor: z=0.0440 < 0.0440
+18:09:13 B_x000.0_r4                FAILURE  tip below the floor: z=0.0440 < 0.0440
+18:09:55 B_x001.0_r0                SUCCESS  inserted 4.0 mm
+18:10:40 B_x001.0_r1                FAILURE  tip below the floor: z=0.0440 < 0.0440
+18:12:38 B_x001.0_r2                FAILURE  tip below the floor: z=0.0440 < 0.0440
+18:13:14 B_x001.0_r3                FAILURE  tip below the floor: z=0.0440 < 0.0440
+18:16:04 B_x001.0_r4                FAILURE  timeout: controller still running (state APPROACH)
+18:17:04 B_x002.0_r0                SUCCESS  inserted 4.0 mm
+18:19:30 B_x002.0_r1                SUCCESS  inserted 4.0 mm
+18:20:08 B_x002.0_r2                SUCCESS  inserted 4.0 mm
+18:20:46 B_x002.0_r3                SUCCESS  inserted 4.0 mm
+18:21:40 B_x002.0_r4                FAILURE  insertion stuck at depth 1.9 mm
+18:22:55 B_x003.0_r0                SUCCESS  inserted 4.0 mm
+18:23:57 B_x003.0_r1                SUCCESS  inserted 4.0 mm
+18:26:49 B_x003.0_r2                FAILURE  timeout: controller still running (state APPROACH)
+18:28:37 B_x003.0_r3                SUCCESS  inserted 4.0 mm
+18:29:26 B_x003.0_r4                SUCCESS  inserted 4.0 mm
+18:30:34 B_x005.0_r0                SUCCESS  inserted 4.0 mm
+18:31:50 B_x005.0_r1                FAILURE  insertion stuck at depth 2.4 mm
+18:34:52 B_x005.0_r2                FAILURE  timeout: controller still running (state APPROACH)
+18:37:49 B_x005.0_r3                FAILURE  insertion stuck at depth 1.9 mm
+18:40:07 B_x005.0_r4                FAILURE  insertion stuck at depth 1.0 mm
+18:43:09 B_x008.0_r0                FAILURE  timeout: controller still running (state APPROACH)
+18:44:37 B_x008.0_r1                FAILURE  no hole found within r=4.0 mm
+18:46:36 B_x008.0_r2                FAILURE  insertion stuck at depth -0.0 mm
+18:48:25 B_x008.0_r3                FAILURE  insertion stuck at depth 0.0 mm
+18:49:53 B_x008.0_r4                FAILURE  insertion stuck at depth 0.0 mm
+18:51:48 B_x011.5_r0                FAILURE  no hole found within r=4.0 mm
+18:53:14 B_x011.5_r1                FAILURE  no hole found within r=4.0 mm
+18:56:12 B_x011.5_r2                FAILURE  timeout: controller still running (state APPROACH)
+18:58:33 B_x011.5_r3                FAILURE  no hole found within r=4.0 mm
+19:00:53 B_x011.5_r4                FAILURE  no hole found within r=4.0 mm
+19:02:21 B_y000.0_r0                FAILURE  tip below the floor: z=0.0440 < 0.0440
+19:03:34 B_y000.0_r1                FAILURE  tip below the floor: z=0.0440 < 0.0440
+19:06:21 B_y000.0_r2                FAILURE  timeout: controller still running (state APPROACH)
+19:06:56 B_y000.0_r3                FAILURE  tip below the floor: z=0.0440 < 0.0440
+19:07:34 B_y000.0_r4                FAILURE  tip below the floor: z=0.0440 < 0.0440
+19:08:19 B_y001.0_r0                FAILURE  tip below the floor: z=0.0440 < 0.0440
+19:08:55 B_y001.0_r1                FAILURE  tip below the floor: z=0.0440 < 0.0440
+19:11:02 B_y001.0_r2                FAILURE  tip below the floor: z=0.0440 < 0.0440
+19:11:38 B_y001.0_r3                FAILURE  tip below the floor: z=0.0440 < 0.0440
+19:13:01 B_y001.0_r4                FAILURE  tip below the floor: z=0.0440 < 0.0440
+19:15:29 B_y002.0_r0                SUCCESS  inserted 4.0 mm
+19:16:42 B_y002.0_r1                SUCCESS  inserted 4.0 mm
+19:19:29 B_y002.0_r2                FAILURE  timeout: controller still running (state APPROACH)
+19:20:13 B_y002.0_r3                SUCCESS  inserted 4.0 mm
+19:20:57 B_y002.0_r4                SUCCESS  inserted 4.0 mm
+19:23:43 B_y003.0_r0                FAILURE  timeout: controller still running (state APPROACH)
+19:24:32 B_y003.0_r1                SUCCESS  inserted 4.0 mm
+19:27:37 B_y003.0_r2                FAILURE  timeout: controller still running (state APPROACH)
+19:28:25 B_y003.0_r3                SUCCESS  inserted 4.0 mm
+19:29:10 B_y003.0_r4                SUCCESS  inserted 4.0 mm
+19:31:44 B_y005.0_r0                FAILURE  no hole found within r=4.0 mm
+19:32:48 B_y005.0_r1                FAILURE  insertion stuck at depth 0.3 mm
+19:34:02 B_y005.0_r2                FAILURE  insertion stuck at depth 2.2 mm
+19:35:03 B_y005.0_r3                FAILURE  insertion stuck at depth 3.8 mm
+19:36:32 B_y005.0_r4                FAILURE  insertion stuck at depth 3.1 mm
+19:37:51 B_y008.0_r0                FAILURE  no hole found within r=4.0 mm
+19:39:31 B_y008.0_r1                FAILURE  no hole found within r=4.0 mm
+19:40:57 B_y008.0_r2                FAILURE  no hole found within r=4.0 mm
+19:43:07 B_y008.0_r3                FAILURE  no hole found within r=4.0 mm
+19:45:13 B_y008.0_r4                FAILURE  no hole found within r=4.0 mm
+19:46:48 B_y011.5_r0                FAILURE  no hole found within r=4.0 mm
+19:48:15 B_y011.5_r1                FAILURE  no hole found within r=4.0 mm
+19:49:26 B_y011.5_r2                FAILURE  no hole found within r=4.0 mm
+19:50:55 B_y011.5_r3                FAILURE  no hole found within r=4.0 mm
+19:52:41 B_y011.5_r4                FAILURE  no hole found within r=4.0 mm
+19:55:03 B2_x005.0_r0               FAILURE  timeout: controller still running (state APPROACH)
+19:57:52 B2_x005.0_r1               FAILURE  timeout: controller still running (state INSERT)
+19:59:15 B2_x005.0_r2               FAILURE  insertion stuck at depth 0.2 mm
+20:01:37 B2_x008.0_r0               FAILURE  timeout: controller still running (state APPROACH)
+20:04:05 B2_x008.0_r1               FAILURE  timeout: controller still running (state SEARCH)
+20:06:23 B2_x008.0_r2               FAILURE  timeout: controller still running (state INSERT)
+20:08:42 B2_x011.5_r0               FAILURE  timeout: controller still running (state SEARCH)
+20:09:59 B2_x011.5_r1               FAILURE  no hole found within r=4.0 mm
+20:12:17 B2_x011.5_r2               FAILURE  timeout: controller still running (state APPROACH)
+20:13:36 C_d000_r0                  SUCCESS  inserted 4.0 mm
+20:16:27 C_d000_r1                  FAILURE  timeout: controller still running (state APPROACH)
+20:17:09 C_d000_r2                  SUCCESS  inserted 4.0 mm
+20:18:33 C_d020_r0                  SUCCESS  inserted 4.0 mm
+20:19:26 C_d020_r1                  SUCCESS  inserted 4.0 mm
+20:20:16 C_d020_r2                  SUCCESS  inserted 4.0 mm
+20:21:05 C_d050_r0                  FAILURE  insertion stuck at depth 1.7 mm
+20:22:00 C_d050_r1                  SUCCESS  inserted 4.0 mm
+20:23:01 C_d050_r2                  SUCCESS  inserted 4.0 mm
+20:23:43 C_d100_r0                  SUCCESS  inserted 4.0 mm
+20:24:46 C_d100_r1                  SUCCESS  inserted 4.0 mm
+20:25:33 C_d100_r2                  SUCCESS  inserted 4.0 mm
+20:26:21 C_d150_r0                  SUCCESS  inserted 4.0 mm
+20:27:03 C_d150_r1                  SUCCESS  inserted 4.0 mm
+20:27:47 C_d150_r2                  SUCCESS  inserted 4.0 mm
+20:28:37 C_d200_r0                  FAILURE  insertion stuck at depth 1.9 mm
+20:30:17 C_d200_r1                  SUCCESS  inserted 4.0 mm
+20:31:01 C_d200_r2                  FAILURE  DONE but final conditions not met (depth 1.71 mm, inside hole True)
+20:34:00 D_k020000_r0               FAILURE  timeout: controller still running (state APPROACH)
+20:34:51 D_k020000_r1               SUCCESS  inserted 4.0 mm
+20:35:47 D_k020000_r2               FAILURE  insertion stuck at depth 1.9 mm
+20:36:48 E1_drop_r0                 ABORTED  force sensor timeout
+20:38:36 E2_spike_r0                ABORTED  abort: |F|=17.2 N > 15.0 N
+20:39:37 E3_abortlow_r0             ABORTED  abort: |F|=1.1 N > 1.0 N
+20:40:19 E4_nohole_r0               FAILURE  no hole found within r=1.5 mm
+20:42:45 E5_stuck_r0                FAILURE  timeout: controller still running (state APPROACH)
+20:45:40 E6_nan_r0                  FAILURE  timeout: controller still running (state APPROACH)
+20:46:14 E1_drop_r1                 ABORTED  force sensor timeout
+20:49:14 E2_spike_r1                FAILURE  timeout: controller still running (state APPROACH)
+20:49:58 E3_abortlow_r1             ABORTED  abort: |F|=1.1 N > 1.0 N
+20:51:46 E4_nohole_r1               FAILURE  timeout: controller still running (state APPROACH)
+20:52:07 E5_stuck_r1 HARNESS ERROR RuntimeError: start service did not answer
+20:52:07 E5_stuck_r1                INVALID  harness: RuntimeError: start service did not answer
+20:54:25 E6_nan_r1                  FAILURE  non finite force/position/dt
+20:54:33 simulation started, stiffness 80000
+Traceback (most recent call last):
+  File "/home/alessia/HELENE-force-insertion/validation_sim_sensor/tools/harness.py", line 539, in <module>
+    main()
+  File "/home/alessia/HELENE-force-insertion/validation_sim_sensor/tools/harness.py", line 515, in main
+    sim.start(bench)
+  File "/home/alessia/HELENE-force-insertion/validation_sim_sensor/tools/harness.py", line 249, in start
+    raise RuntimeError('simulation did not become ready')
+RuntimeError: simulation did not become ready

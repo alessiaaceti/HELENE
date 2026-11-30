@@ -2,8 +2,9 @@
 """Simulation helper: bring the arm to a pose with the tool pointing down, 6 mm above the
 insertion test plate (worlds/helene_insertion_world.sdf), a few mm off the hole centre.
 
-Open-loop-free: a P controller on /joint_states writes joint velocities to the velocity
-controller (start the simulation with servo_mode:=true). When the pose is reached it
+Open-loop-free: a P controller on /joint_states writes joint velocities to the safety gate
+(/helene/cmd_joint_raw), which forwards them to the velocity controller once it is armed
+(start the simulation with servo_mode:=true). When the pose is reached it
 optionally starts the insertion node (--start).
 
   ros2 run controller_helene sim_go_to_start.py --start
@@ -36,7 +37,8 @@ def main():
     state = {}
     node.create_subscription(JointState, '/joint_states',
                              lambda m: state.update(zip(m.name, m.position)), 10)
-    pub = node.create_publisher(Float64MultiArray, '/helene_velocity_controller/commands', 10)
+    # through the safety gate (the only publisher of /helene_velocity_controller/commands)
+    pub = node.create_publisher(Float64MultiArray, '/helene/cmd_joint_raw', 10)
     t_end = time.time() + args.timeout
     ok = False
     while time.time() < t_end:

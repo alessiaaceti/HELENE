@@ -1,5 +1,7 @@
 #include "helene_hardware_interface.hpp"
 #include <algorithm> // Required for std::clamp
+#include <limits>
+#include <chrono>
 #include <cmath>
 #include <vector>
 #include <string>
@@ -12,6 +14,11 @@
 
 namespace controller_helene 
 {
+namespace
+{
+constexpr int kLostZeros = 3;     // zero messages sent when the gate is lost, before going silent
+constexpr int kResumeZeros = 5;   // cycles of forced zero after the gate comes back
+}
 
 hardware_interface::CallbackReturn HeleneHardwareInterface::on_init(const hardware_interface::HardwareInfo & info)
 {
@@ -44,6 +51,27 @@ hardware_interface::CallbackReturn HeleneHardwareInterface::on_init(const hardwa
     }
   }
 
+  // F2a: gate liveness. Optional hardware parameter from the URDF (see hw_description).
+  {
+    auto it = info_.hardware_parameters.find("gate_alive_timeout");
+    if (it != info_.hardware_parameters.end()) {
+      try {
+        gate_alive_timeout_ = std::stod(it->second);
+      } catch (const std::exception &) {
+        RCLCPP_ERROR(rclcpp::get_logger("HeleneHardwareInterface"),
+          "invalid gate_alive_timeout '%s'", it->second.c_str());
+        return hardware_interface::CallbackReturn::ERROR;
+      }
+    }
+    if (!std::isfinite(gate_alive_timeout_)) {
+      return hardware_interface::CallbackReturn::ERROR;
+    }
+    if (gate_alive_timeout_ <= 0.0) {
+      RCLCPP_WARN(rclcpp::get_logger("HeleneHardwareInterface"),
+        "gate_alive_timeout disabled: a dead safety gate will NOT stop the command stream");
+    }
+  }
+
   // Instantiate background node for asynchronous ROS 2 topic communications
   node_ = std::make_shared<rclcpp::Node>("helene_hw_internal_node");
 
@@ -64,6 +92,16 @@ hardware_interface::CallbackReturn HeleneHardwareInterface::on_init(const hardwa
       this->last_telemetry_stamp_ = this->node_->get_clock()->now();
       this->telemetry_stale_ = false;
       this->initial_state_received_ = true;
+    });
+
+  // The counter of the safety gate: only a CHANGE counts as life.
+  sub_gate_alive_ = node_->create_subscription<std_msgs::msg::UInt32>(
+    "/helene/gate_alive", 10,
+    [this](const std_msgs::msg::UInt32::SharedPtr msg) {
+      if (!this->gate_seq_ || *this->gate_seq_ != msg->data) {
+        this->gate_seq_ = msg->data;
+        this->gate_change_ = std::chrono::steady_clock::now();
+      }
     });
 
   // Subscriber 3: Force-Torque sensor telemetry processing
@@ -151,12 +189,48 @@ hardware_interface::return_type HeleneHardwareInterface::read(const rclcpp::Time
 
 hardware_interface::return_type HeleneHardwareInterface::write(const rclcpp::Time & /*time*/, const rclcpp::Duration & /*period*/)
 {
+  // F2a. Never renew the stream from a command whose producer chain is dead: the velocity
+  // controller holds the last value forever and this function would republish it at 100 Hz,
+  // feeding the firmware watchdog.
+  if (gate_alive_timeout_ > 0.0) {
+    const double age = gate_seq_
+      ? std::chrono::duration<double>(std::chrono::steady_clock::now() - gate_change_).count()
+      : std::numeric_limits<double>::infinity();
+    const bool gate_ok = age <= gate_alive_timeout_;
+    if (!gate_ok) {
+      gate_was_ok_ = false;
+      resume_zero_left_ = kResumeZeros;
+      if (!gate_lost_logged_) {
+        gate_lost_logged_ = true;
+        RCLCPP_ERROR(rclcpp::get_logger("HeleneHardwareInterface"),
+          "safety gate not alive (%s): zero burst, then NO more commands (firmware watchdog will stop the motors)",
+          gate_seq_ ? "counter frozen" : "never seen");
+      }
+      if (zero_burst_left_ > 0) {
+        --zero_burst_left_;
+        auto zero_msg = sensor_msgs::msg::JointState();
+        zero_msg.header.stamp = node_->get_clock()->now();
+        zero_msg.velocity.assign(6, 0.0);
+        array_pub_->publish(zero_msg);
+      }
+      return hardware_interface::return_type::OK;
+    }
+    if (!gate_was_ok_) {
+      gate_was_ok_ = true;
+      gate_lost_logged_ = false;
+      RCLCPP_WARN(rclcpp::get_logger("HeleneHardwareInterface"), "safety gate alive again");
+    }
+    zero_burst_left_ = kLostZeros;
+  }
+  const bool resume_zero = resume_zero_left_ > 0;
+  if (resume_zero) --resume_zero_left_;
+
   auto command_msg = sensor_msgs::msg::JointState();
   command_msg.header.stamp = node_->get_clock()->now();
   command_msg.velocity.resize(6);
 
   for (size_t i = 0; i < 6; i++) {
-    double v = hw_commands_velocity_[i];
+    double v = resume_zero ? 0.0 : hw_commands_velocity_[i];   // right after a gate loss the held command is stale
 
     // If telemetry is stale, send zero velocity safely without killing the controller
     if (telemetry_stale_) {

@@ -1,6 +1,9 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.conditions import IfCondition
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 import yaml
 import subprocess
@@ -49,7 +52,10 @@ def generate_launch_description():
         executable='raw_meas_to_wrench',
         output='screen',
         parameters=[
-            {'sensor_frame_id': 'axis_6'}
+            {'sensor_frame_id': 'axis_6'},
+            # raw counts per N of the sensor board. The node default is 100 (10x too many N):
+            # always pass it explicitly, like helene_real.launch.py does.
+            {'scale_factor': 1000.0},
         ]
     )
 
@@ -64,7 +70,27 @@ def generate_launch_description():
         ]
     )
 
+    # Safety gate: the only publisher of /servo_node/delta_twist_cmds and
+    # /helene_velocity_controller/commands; it starts LOCKED until the monitor heartbeat arms it.
+    safety_gate_node = Node(
+        package='controller_helene',
+        executable='safety_gate_node',
+        name='safety_gate',
+        output='screen',
+    )
+    # UNSAFE test aid (checks nothing), off by default
+    mock_monitor_node = Node(
+        package='controller_helene',
+        executable='mock_safety_monitor',
+        name='mock_safety_monitor',
+        output='screen',
+        condition=IfCondition(LaunchConfiguration('mock_monitor')),
+    )
+
     return LaunchDescription([
+        DeclareLaunchArgument('mock_monitor', default_value='false'),
+        safety_gate_node,
+        mock_monitor_node,
         servo_node,
         raw_meas_to_wrench_node,
         force_servo_teleop_node,

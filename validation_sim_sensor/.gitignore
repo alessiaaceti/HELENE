@@ -1,0 +1,4 @@
+# large raw outputs: keep results.csv, *_result.json, *_params.yaml, harness logs
+*_trace.csv
+*_node.log
+sim_k*.log

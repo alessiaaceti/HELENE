@@ -4,6 +4,9 @@
   <xacro:property name="mesh_scale" value="0.001 0.001 0.001" />
   <xacro:arg name="use_mock_hardware" default="false" />
   <xacro:arg name="use_ft_sensor" default="false" />
+  <!-- Real hardware interface: seconds without progress of /helene/gate_alive after which it stops
+       renewing the command stream to the firmware (F2a). 0 disables the check (test only). -->
+  <xacro:arg name="gate_alive_timeout" default="0.15" />
   <!-- Simulation only: stiffness [N/m] of the force sensor. 0 = rigid (fixed joint q7). A positive
        value turns q7 into a spring-loaded prismatic joint along the tool axis, like the
        printed sensor that deflects under load. Without it the simulated contact is perfectly rigid
@@ -156,6 +159,7 @@
         </xacro:if>
         <xacro:unless value="$(arg use_mock_hardware)">
             <plugin>controller_helene/HeleneHardwareInterface</plugin>
+            <param name="gate_alive_timeout">$(arg gate_alive_timeout)</param>
         </xacro:unless>
     </hardware>
     

@@ -41,8 +41,10 @@ public:
             "/force_torque_sensor", 10,
             std::bind(&HeleneForceServoTeleop::force_callback, this, std::placeholders::_1));
 
+        // Output goes to the safety gate, never to MoveIt Servo directly: the gate is the only
+        // node that publishes on /servo_node/delta_twist_cmds.
         servo_pub_ = this->create_publisher<geometry_msgs::msg::TwistStamped>(
-            "/servo_node/delta_twist_cmds", 10);
+            this->declare_parameter<std::string>("output_topic", "/helene/cmd_twist_raw"), 10);
 
         // Diagnostics: filtered Z force (post-EMA, pre-dynamics) and commanded
         // Z velocity (post-integration) - useful in rqt_plot/PlotJuggler

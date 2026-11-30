@@ -1,0 +1,43 @@
+{
+ "trial": {
+  "test_id": "E5_stuck_r1",
+  "category": "E",
+  "group": "E",
+  "sensor_stiffness": 20000,
+  "expected": "FAILURE",
+  "offset_x": 0.0115,
+  "surface_z": null,
+  "rep": 1,
+  "node_params": {
+   "insert_timeout": 6.0
+  },
+  "timeout": 120,
+  "fault": {
+   "kind": "spike_x",
+   "trigger": "SEARCH",
+   "after": 3.0,
+   "duration": 0.5,
+   "value": 6.0
+  }
+ },
+ "row": {
+  "test_id": "E5_stuck_r1",
+  "test_category": "E",
+  "initial_offset_x": 0.0115,
+  "initial_offset_y": 0.0,
+  "sensor_delay": 0.0,
+  "sensor_stiffness": 20000,
+  "contact_stiffness": "rigid (not variable)",
+  "repetition": 1,
+  "fault": "{\"kind\": \"spike_x\", \"trigger\": \"SEARCH\", \"after\": 3.0, \"duration\": 0.5, \"value\": 6.0}",
+  "node_params": "{\"insert_timeout\": 6.0}",
+  "expected": "FAILURE",
+  "success": 0,
+  "outcome": "INVALID",
+  "failure_reason": "harness: RuntimeError: start service did not answer",
+  "test_pass": 0,
+  "wall_time": 21.5,
+  "end_reason": "harness",
+  "node_message": ""
+ }
+}

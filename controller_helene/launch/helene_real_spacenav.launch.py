@@ -3,7 +3,9 @@ import sys
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import RegisterEventHandler, TimerAction, ExecuteProcess
+from launch.actions import DeclareLaunchArgument, RegisterEventHandler, TimerAction, ExecuteProcess
+from launch.conditions import IfCondition
+from launch.substitutions import LaunchConfiguration
 from launch.substitutions import Command
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -37,6 +39,37 @@ def generate_launch_description():
     robot_description = ParameterValue(
         Command(['xacro ', xacro_file, ' use_mock_hardware:=', use_mock_hardware]),
         value_type=str
+    )
+
+    # 0. SAFETY GATE: the only node allowed to publish /servo_node/delta_twist_cmds and
+    # /helene_velocity_controller/commands. Producers (teleop, spacemouse, joystick, insertion,
+    # MoveIt Servo output) write to /helene/cmd_twist_raw and /helene/cmd_joint_raw. It starts
+    # LOCKED, publishes zeros, and is armed with `ros2 service call /safety_gate/rearm
+    # std_srvs/srv/Trigger` once /helene/force_monitor/ok has been OK for 2 s.
+    # The force sensor monitor (F4) is NOT implemented yet: until it publishes the heartbeat the
+    # gate stays locked and the robot cannot be moved through the velocity path (fail-safe).
+    safety_gate_node = Node(
+        package='controller_helene',
+        executable='safety_gate_node',
+        name='safety_gate',
+        output='screen',
+        parameters=[{
+            'use_sim_time': False,
+            # who may publish the final topics; the third one is written by the hardware interface
+            # (inside ros2_control_node) and must have no other publisher (the Python bridge is gone)
+            'guard_topics': ['/servo_node/delta_twist_cmds', '/helene_velocity_controller/commands',
+                             '/helene_trajectory_controller/joint_commands'],
+            'guard_allowed': ['safety_gate', 'safety_gate', 'helene_hw_internal_node'],
+        }]
+    )
+    # UNSAFE test aid: heartbeat that checks nothing. Off by default. Never use it to work with
+    # the real arm: it arms the gate without any check of the force sensor.
+    mock_monitor_node = Node(
+        package='controller_helene',
+        executable='mock_safety_monitor',
+        name='mock_safety_monitor',
+        output='screen',
+        condition=IfCondition(LaunchConfiguration('mock_monitor'))
     )
 
     # 1. Controller Manager Hardware
@@ -240,24 +273,18 @@ def generate_launch_description():
         parameters=[sim_time_param, {'zero_when_static': True}]
     )
 
-    # 10. Transformer with Smart Automatic Controller Switching
+    # 10. Transformer: SpaceMouse Twist -> TwistStamped for the safety gate (no controller switching here)
     transformer_script = """
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Twist, TwistStamped
-from controller_manager_msgs.srv import SwitchController, ListControllers
 
 class SpaceNavTransformer(Node):
     def __init__(self):
         super().__init__('spacenav_transformer')
-        self.pub = self.create_publisher(TwistStamped, '/servo_node/delta_twist_cmds', 10)
+        # to the safety gate, never to MoveIt Servo directly
+        self.pub = self.create_publisher(TwistStamped, '/helene/cmd_twist_raw', 10)
         self.sub = self.create_subscription(Twist, '/spacenav/twist', self.cb, 10)
-
-        # Clients for automatic ros2_control manager switching
-        self.cli_list = self.create_client(ListControllers, '/controller_manager/list_controllers')
-        self.cli_switch = self.create_client(SwitchController, '/controller_manager/switch_controller')
-
-        self.is_switching = False
 
         # --- AXIS MAPPING & INVERSION ---
         self.scale_x = -1.0  # Inverted: Push forward -> Move forward (+X)
@@ -268,53 +295,7 @@ class SpaceNavTransformer(Node):
         self.scale_ry = -1.0
         self.scale_rz = 1.0
 
-    def check_and_switch_controller(self):
-        if self.is_switching or not self.cli_list.service_is_ready():
-            return
-
-        req = ListControllers.Request()
-        future = self.cli_list.call_async(req)
-        future.add_done_callback(self._on_list_controllers_done)
-
-    def _on_list_controllers_done(self, future):
-        try:
-            res = future.result()
-            vel_active = False
-            traj_active = False
-
-            for ctrl in res.controller:
-                if ctrl.name == 'helene_velocity_controller' and ctrl.state == 'active':
-                    vel_active = True
-                if ctrl.name == 'helene_trajectory_controller' and ctrl.state == 'active':
-                    traj_active = True
-
-            # If velocity controller is not active, activate it on the fly
-            if not vel_active and self.cli_switch.service_is_ready():
-                self.is_switching = True
-                self.get_logger().info('SpaceMouse movement detected: Switching to helene_velocity_controller...')
-                
-                switch_req = SwitchController.Request()
-                switch_req.activate_controllers = ['helene_velocity_controller']
-                if traj_active:
-                    switch_req.deactivate_controllers = ['helene_trajectory_controller']
-                switch_req.strictness = SwitchController.Request.BEST_EFFORT
-
-                switch_future = self.cli_switch.call_async(switch_req)
-                switch_future.add_done_callback(lambda f: setattr(self, 'is_switching', False))
-        except Exception as e:
-            self.get_logger().error(f"Error during controller switch: {e}")
-            self.is_switching = False
-
     def cb(self, msg):
-        # Check if user is physically touching/moving SpaceMouse knob
-        moving = any([
-            abs(msg.linear.x) > 0.02, abs(msg.linear.y) > 0.02, abs(msg.linear.z) > 0.02,
-            abs(msg.angular.x) > 0.02, abs(msg.angular.y) > 0.02, abs(msg.angular.z) > 0.02
-        ])
-
-        if moving:
-            self.check_and_switch_controller()
-
         ts = TwistStamped()
         ts.header.stamp = self.get_clock().now().to_msg()
         ts.header.frame_id = 'base_link'
@@ -343,35 +324,91 @@ if __name__ == '__main__':
         output='screen'
     )
 
-    # 11. ESP32 Command Bridge: Converts Float64MultiArray -> JointState for ESP32
-    esp32_bridge_script = """
+    # 11. Controller switcher: listens to the OUTPUT of the safety gate, so the velocity controller
+    # is activated only for motion the gate actually lets through (the SpaceMouse used to switch it
+    # on raw input, before any check).
+    force_controller_switcher_script = """
 import rclpy
 from rclpy.node import Node
-from std_msgs.msg import Float64MultiArray
-from sensor_msgs.msg import JointState
+from geometry_msgs.msg import TwistStamped
+from controller_manager_msgs.srv import SwitchController, ListControllers
+
+class ForceControllerSwitcher(Node):
+    def __init__(self):
+        super().__init__('force_controller_switcher')
+        # listens to the OUTPUT of the safety gate: controllers are switched only for motion it lets through
+        self.sub = self.create_subscription(TwistStamped, '/servo_node/delta_twist_cmds', self.cb, 10)
+
+        self.cli_list = self.create_client(ListControllers, '/controller_manager/list_controllers')
+        self.cli_switch = self.create_client(SwitchController, '/controller_manager/switch_controller')
+
+        self.is_switching = False
+
+    def check_and_switch_controller(self):
+        if self.is_switching or not self.cli_list.service_is_ready():
+            return
+
+        req = ListControllers.Request()
+        future = self.cli_list.call_async(req)
+        future.add_done_callback(self._on_list_controllers_done)
+
+    def _on_list_controllers_done(self, future):
+        try:
+            res = future.result()
+            vel_active = False
+            traj_active = False
+
+            for ctrl in res.controller:
+                if ctrl.name == 'helene_velocity_controller' and ctrl.state == 'active':
+                    vel_active = True
+                if ctrl.name == 'helene_trajectory_controller' and ctrl.state == 'active':
+                    traj_active = True
+
+            if not vel_active and self.cli_switch.service_is_ready():
+                self.is_switching = True
+                self.get_logger().info('Force teleop activity detected: Switching to helene_velocity_controller...')
+                
+                switch_req = SwitchController.Request()
+                switch_req.activate_controllers = ['helene_velocity_controller']
+                if traj_active:
+                    switch_req.deactivate_controllers = ['helene_trajectory_controller']
+                switch_req.strictness = SwitchController.Request.BEST_EFFORT
+
+                switch_future = self.cli_switch.call_async(switch_req)
+                switch_future.add_done_callback(lambda f: setattr(self, 'is_switching', False))
+        except Exception as e:
+            self.get_logger().error(f"Error during controller switch: {e}")
+            self.is_switching = False
+
+    def cb(self, msg):
+        moving = any([
+            abs(msg.twist.linear.x) > 0.001,
+            abs(msg.twist.linear.y) > 0.001,
+            abs(msg.twist.linear.z) > 0.001,
+            abs(msg.twist.angular.x) > 0.001,
+            abs(msg.twist.angular.y) > 0.001,
+            abs(msg.twist.angular.z) > 0.001
+        ])
+
+        if moving:
+            self.check_and_switch_controller()
 
 def main():
     rclpy.init()
-    node = Node('esp32_command_bridge')
-    pub = node.create_publisher(JointState, '/helene_trajectory_controller/joint_commands', 10)
-    
-    def cb(msg):
-        js = JointState()
-        js.header.stamp = node.get_clock().now().to_msg()
-        js.name = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6']
-        js.velocity = list(msg.data)
-        pub.publish(js)
-        
-    sub = node.create_subscription(Float64MultiArray, '/helene_velocity_controller/commands', cb, 10)
+    node = ForceControllerSwitcher()
     rclpy.spin(node)
 
 if __name__ == '__main__':
     main()
 """
-    esp32_bridge = ExecuteProcess(
-        cmd=[sys.executable, '-c', esp32_bridge_script],
+
+    force_controller_switcher_node = ExecuteProcess(
+        cmd=[sys.executable, '-c', force_controller_switcher_script],
         output='screen'
     )
+
+    # (removed) The Python "esp32_command_bridge" skipped ros2_control and the safety gate; the
+    # hardware interface already publishes helene_trajectory_controller/joint_commands.
 
     # 12. Activate MoveIt Servo service
     start_servo_service = ExecuteProcess(
@@ -380,11 +417,14 @@ if __name__ == '__main__':
     )
 
     return LaunchDescription([
+        DeclareLaunchArgument('mock_monitor', default_value='false'),
+        safety_gate_node,
+        mock_monitor_node,
         # Immediate launch of hardware drivers and bridges
         microros_agent_node,
         spacenav_driver_node,
         python_transformer,
-        esp32_bridge,
+        force_controller_switcher_node,
 
         # Launch core ROS 2 and MoveIt nodes after brief delay
         TimerAction(

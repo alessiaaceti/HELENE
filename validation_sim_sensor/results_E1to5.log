@@ -1,0 +1,12 @@
+17:13:07 10 trials to run
+17:13:08 simulation started, stiffness 20000
+17:13:38 E1_drop_r0                 ABORTED  force sensor timeout
+17:14:51 E2_spike_r0                ABORTED  abort: |F|=17.3 N > 15.0 N
+17:15:50 E3_abortlow_r0             ABORTED  abort: |F|=1.0 N > 1.0 N
+17:16:46 E4_nohole_r0               FAILURE  no hole found within r=1.5 mm
+17:17:39 E5_stuck_r0                FAILURE  insertion stuck at depth -0.0 mm
+17:17:56 E1_drop_r1                 INVALID  too few samples (31)
+17:19:30 E2_spike_r1                ABORTED  abort: |F|=17.4 N > 15.0 N
+17:21:24 E3_abortlow_r1             ABORTED  abort: |F|=1.0 N > 1.0 N
+17:22:03 E4_nohole_r1               FAILURE  no hole found within r=1.5 mm
+17:22:40 E5_stuck_r1                FAILURE  insertion stuck at depth -0.0 mm

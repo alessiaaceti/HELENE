@@ -4,7 +4,8 @@ servo_node:
     moveit_servo:
       status_topic: "status"
       command_out_type: "std_msgs/Float64MultiArray"
-      command_out_topic: "/helene_velocity_controller/commands"
+      # MoveIt Servo writes to the safety gate; the gate alone publishes /helene_velocity_controller/commands
+      command_out_topic: "/helene/cmd_joint_raw"
       publish_joint_positions: false
       publish_joint_velocities: true
       publish_joint_accelerations: false
