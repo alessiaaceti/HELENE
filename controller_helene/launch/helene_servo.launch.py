@@ -49,7 +49,8 @@ def generate_launch_description():
         executable='raw_meas_to_wrench',
         output='screen',
         parameters=[
-            {'sensor_frame_id': 'axis_6'}
+            {'sensor_frame_id': 'axis_6'},
+            {'scale_factor': 1000.0}
         ]
     )
 
