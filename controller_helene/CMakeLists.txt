@@ -42,6 +42,8 @@ ament_target_dependencies(helene_hardware_interface
   rclcpp
   controller_interface
   helene_msgs
+  sensor_msgs
+  geometry_msgs
 )
 
 # --- MODIFICATO QUI: Dipendenza corretta per la libreria ---
