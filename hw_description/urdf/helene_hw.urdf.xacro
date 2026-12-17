@@ -119,8 +119,11 @@
         </xacro:unless>
     </hardware>
     
-    <xacro:macro name="configure_joint" params="joint_name">
+    <!-- max_velocity (rad/s) is read by HeleneHardwareInterface to clamp the
+         commands sent to the ESP32; values match the <limit velocity> above. -->
+    <xacro:macro name="configure_joint" params="joint_name max_vel">
       <joint name="${joint_name}">
+        <param name="max_velocity">${max_vel}</param>
         <command_interface name="velocity"/>
         
         <state_interface name="position">
@@ -130,12 +133,12 @@
       </joint>
     </xacro:macro>
 
-    <xacro:configure_joint joint_name="q1"/>
-    <xacro:configure_joint joint_name="q2"/>
-    <xacro:configure_joint joint_name="q3"/>
-    <xacro:configure_joint joint_name="q4"/>
-    <xacro:configure_joint joint_name="q5"/>
-    <xacro:configure_joint joint_name="q6"/>
+    <xacro:configure_joint joint_name="q1" max_vel="0.5"/>
+    <xacro:configure_joint joint_name="q2" max_vel="0.5"/>
+    <xacro:configure_joint joint_name="q3" max_vel="0.5"/>
+    <xacro:configure_joint joint_name="q4" max_vel="0.8"/>
+    <xacro:configure_joint joint_name="q5" max_vel="0.8"/>
+    <xacro:configure_joint joint_name="q6" max_vel="1.0"/>
     
     <xacro:if value="$(arg use_ft_sensor)">
       <sensor name="tcp_force_torque_sensor">

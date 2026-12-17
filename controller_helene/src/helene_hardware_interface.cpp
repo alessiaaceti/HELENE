@@ -8,7 +8,7 @@
 #include "hardware_interface/types/hardware_interface_type_values.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
-#include "std_msgs/msg/float32.hpp"
+#include "geometry_msgs/msg/vector3.hpp"
 
 namespace controller_helene 
 {
@@ -66,11 +66,16 @@ hardware_interface::CallbackReturn HeleneHardwareInterface::on_init(const hardwa
       this->initial_state_received_ = true;
     });
 
-  // Subscriber 3: Force-Torque sensor telemetry processing
-  sub_meas_ = node_->create_subscription<std_msgs::msg::Float32>(
-    "raw_meas", 10,
-    [this](const std_msgs::msg::Float32::SharedPtr msg) {
-      this->hw_sensor_states_[2] = msg->data; 
+  // Subscriber 3: 3-axis force sensor. The ESP32 publishes Fx, Fy, Fz in
+  // millinewtons as a Vector3 on "raw_meas_vector" (same source used by
+  // raw_meas_to_wrench); the state interfaces export them in newtons.
+  sub_meas_ = node_->create_subscription<geometry_msgs::msg::Vector3>(
+    "raw_meas_vector", 10,
+    [this](const geometry_msgs::msg::Vector3::SharedPtr msg) {
+      if (!std::isfinite(msg->x) || !std::isfinite(msg->y) || !std::isfinite(msg->z)) return;
+      this->hw_sensor_states_[0] = msg->x / kRawForceToNewton;
+      this->hw_sensor_states_[1] = msg->y / kRawForceToNewton;
+      this->hw_sensor_states_[2] = msg->z / kRawForceToNewton;
     });
 
   RCLCPP_INFO(rclcpp::get_logger("HeleneHardwareInterface"), "Waiting for initial telemetry from ESP32 (60s timeout for homing sequence)...");

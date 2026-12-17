@@ -105,6 +105,18 @@ public:
         // away from people/obstacles. Unit: m/s (ROS convention).
         this->declare_parameter<double>("max_linear_vel", 0.08); // m/s
 
+        // Sign of each sensor axis (depends on how the sensor is mounted).
+        // Defaults reproduce the previous hard-coded behaviour: -x, -y, +z.
+        this->declare_parameter<double>("force_sign_x", -1.0);
+        this->declare_parameter<double>("force_sign_y", -1.0);
+        this->declare_parameter<double>("force_sign_z", 1.0);
+
+        // Time constant (s) of the noise low-pass filter. The filter gain is
+        // computed from the real time between samples, so the filter behaves
+        // the same if the sensor rate changes. 0.07 s gives alpha ~= 0.25 at
+        // the ~50 Hz of the real sensor (the previous fixed value).
+        this->declare_parameter<double>("force_filter_time_constant", 0.07);
+
         this->declare_parameter<std::string>("sensor_frame", "axis_6");
         this->declare_parameter<std::string>("command_frame", "base_link");
 
@@ -176,14 +188,16 @@ private:
         double scale_factor = this->get_parameter("scale_factor").as_double();
         if (scale_factor == 0.0) scale_factor = 1.0;
 
-        double fx_meas = -(fx_raw - x_bias_) / scale_factor;
-        double fy_meas = -(fy_raw - y_bias_) / scale_factor;
-        double fz_meas = (fz_raw - z_bias_) / scale_factor;
+        double fx_meas = this->get_parameter("force_sign_x").as_double() * (fx_raw - x_bias_) / scale_factor;
+        double fy_meas = this->get_parameter("force_sign_y").as_double() * (fy_raw - y_bias_) / scale_factor;
+        double fz_meas = this->get_parameter("force_sign_z").as_double() * (fz_raw - z_bias_) / scale_factor;
 
+        rclcpp::Time now = this->now();
         if (first_msg_) {
             x_comp_prev_ = fx_meas;
             y_comp_prev_ = fy_meas;
             z_comp_prev_ = fz_meas;
+            last_sample_time_ = now;
             first_msg_ = false;
         }
 
@@ -191,7 +205,13 @@ private:
         // This filter ONLY serves to clean sensor noise.
         // Perceived movement "smoothness" is controlled separately
         // by time_constant_i in the control timer.
-        double alpha = 0.25;
+        // First-order low-pass discretised with the measured sample period:
+        // alpha = 1 - exp(-dt / Tf)
+        double dt_s = (now - last_sample_time_).seconds();
+        last_sample_time_ = now;
+        if (!(dt_s > 0.0) || dt_s > 0.5) dt_s = 0.02; // first sample or long gap: nominal 50 Hz
+        double tf_filter = this->get_parameter("force_filter_time_constant").as_double();
+        double alpha = (tf_filter > 1e-6) ? 1.0 - std::exp(-dt_s / tf_filter) : 1.0;
         double x_comp = alpha * fx_meas + (1.0 - alpha) * x_comp_prev_;
         double y_comp = alpha * fy_meas + (1.0 - alpha) * y_comp_prev_;
         double z_comp = alpha * fz_meas + (1.0 - alpha) * z_comp_prev_;
@@ -238,8 +258,18 @@ private:
     void control_timer_callback() {
         if (!bias_acquired_) return;
 
+        // Integration step: measured time since the previous tick, bounded
+        // around the nominal period so a single late tick cannot cause a jump.
         double control_rate = this->get_parameter("control_rate").as_double();
-        double dt = 1.0 / control_rate;
+        double dt_nominal = 1.0 / control_rate;
+        auto tick = std::chrono::steady_clock::now();
+        double dt = dt_nominal;
+        if (has_last_tick_) {
+            dt = std::chrono::duration<double>(tick - last_tick_).count();
+            dt = std::clamp(dt, 0.5 * dt_nominal, 2.0 * dt_nominal);
+        }
+        last_tick_ = tick;
+        has_last_tick_ = true;
 
         // Watchdog: no fresh force data -> zero target, safe deceleration
         double force_timeout = this->get_parameter("force_timeout").as_double();
@@ -328,6 +358,9 @@ private:
     // literally the system's "memory/inertia")
     double vx_, vy_, vz_;
     rclcpp::Time last_force_stamp_;
+    rclcpp::Time last_sample_time_;
+    std::chrono::steady_clock::time_point last_tick_;
+    bool has_last_tick_ = false;
 };
 
 int main(int argc, char *argv[]) {

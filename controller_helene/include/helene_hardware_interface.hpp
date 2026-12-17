@@ -12,7 +12,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_lifecycle/state.hpp"
 #include "sensor_msgs/msg/joint_state.hpp" 
-#include "std_msgs/msg/float32.hpp"
+#include "geometry_msgs/msg/vector3.hpp"
 
 namespace controller_helene 
 {
@@ -45,6 +45,9 @@ private:
   std::vector<double> hw_states_velocity_;
   std::vector<double> max_velocity_;
 
+  // Raw force from the ESP32 is in mN
+  static constexpr double kRawForceToNewton = 1000.0;
+
   // Buffer for 6-axis force-torque sensor data
   std::array<double, 6> hw_sensor_states_; 
 
@@ -54,7 +57,7 @@ private:
   // Publisher and subscriber matching micro-ROS profile
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr array_pub_;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr sub_joint_states_;
-  rclcpp::Subscription<std_msgs::msg::Float32>::SharedPtr sub_meas_;
+  rclcpp::Subscription<geometry_msgs::msg::Vector3>::SharedPtr sub_meas_;
 };
 } 
 
