@@ -74,7 +74,7 @@ endif()
 
 # --- Mock Force Sensor ---
 add_executable(mock_force_sensor src/mock_force_sensor.cpp)
-ament_target_dependencies(mock_force_sensor rclcpp geometry_msgs tf2 tf2_ros)
+ament_target_dependencies(mock_force_sensor rclcpp geometry_msgs)
 
 # --- Helene Joystick Teleop ---
 add_executable(helene_joystick_teleop src/helene_joystick_teleop.cpp)
