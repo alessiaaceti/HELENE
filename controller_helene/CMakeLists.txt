@@ -78,13 +78,8 @@ endif()
 add_executable(mock_force_sensor src/mock_force_sensor.cpp)
 ament_target_dependencies(mock_force_sensor rclcpp geometry_msgs)
 
-# --- Helene Joystick Teleop ---
-add_executable(helene_joystick_teleop src/helene_joystick_teleop.cpp)
-ament_target_dependencies(helene_joystick_teleop rclcpp sensor_msgs geometry_msgs)
-
 # --- Helene Force Servo Teleop ---
 add_executable(helene_force_servo_teleop src/helene_force_servo_teleop.cpp)
-ament_target_dependencies(helene_force_servo_teleop rclcpp geometry_msgs std_msgs)
 
 # --- Raw Measurements to Wrench Converter ---
 add_executable(raw_meas_to_wrench src/raw_meas_to_wrench.cpp)
@@ -114,7 +109,6 @@ install(
   TARGETS 
     force_feedback_node
     mock_force_sensor
-    helene_joystick_teleop
     helene_force_servo_teleop
     raw_meas_to_wrench
   DESTINATION lib/${PROJECT_NAME}
